@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Azure Interview Coach</title>
+<meta name="description" content="Mock interviews for Azure DevOps engineers. A talking interviewer with captions, scored answers and a PDF report.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script defer src="js/runtime-shim.js"></script>
+<script defer src="js/questions.js"></script>
+<script defer src="js/app.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><div class="brand">Azure DevOps · 5 years experience track</div><h1>Azure Interview Coach</h1></div>
+    <button id="themeBtn" type="button" aria-label="Toggle dark mode">Theme</button>
+  </div>
+
+  <!-- SETUP -->
+  <section id="setup">
+    <div class="grid">
+      <div class="card">
+        <h2>Your interview details</h2>
+        <p class="hint" style="margin:6px 0 16px">Priya, your interviewer, asks Azure DevOps questions aloud with captions. You answer by voice or typing. At the end you get a scored assessment and a PDF.</p>
+        <div class="row">
+          <div class="field"><label for="name">Your name</label><input id="name" autocomplete="name" placeholder="M. Karthik"></div>
+          <div class="field"><label for="email">Email for the report</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="count">Main questions (follow-ups are extra)</label>
+            <select id="count"><option value="5">5 (about 15 min)</option><option value="8" selected>8 (about 25 min)</option><option value="10">10 (about 30 min)</option><option value="12">12 (about 40 min)</option><option value="15">15 (about 50 min)</option></select></div>
+          <div class="field"><label for="level">Difficulty</label>
+            <select id="level"><option value="standard" selected>Standard (5 years)</option><option value="hard">Harder follow-ups in feedback</option></select></div>
+        </div>
+        <div class="field"><label for="focus">Interview focus</label><select id="focus"><option value="mixed" selected>Mixed (recommended)</option><option value="weak">My weak topics (from past scores)</option><option value="pipelines">CI/CD, Git and releases</option><option value="iac">Infrastructure as code</option><option value="containers">Docker, AKS and GitOps</option><option value="admin">Azure admin, networking and governance</option><option value="security">Security and DevSecOps</option><option value="scenario">Scenarios, troubleshooting and design</option></select></div>
+        <div class="field"><label style="display:flex;gap:8px;align-items:center;font-weight:500;margin:0"><input id="followOn" type="checkbox" checked style="width:auto"> Priya asks follow-up questions based on my answers <span class="hint" id="followNote"></span></label></div>
+        <details class="field"><summary style="cursor:pointer;font-weight:600;font-size:.85rem">Add questions from a job description (optional)</summary><textarea id="jd" style="margin-top:8px;min-height:110px" placeholder="Paste a job description here. Priya adds up to 4 questions based on it."></textarea></details>
+        <div class="actions"><button id="startBtn" class="primary" type="button">Start interview now</button></div>
+        <div class="row" style="margin-top:16px;align-items:flex-end"><div class="field" style="margin:0"><label for="voiceSel">Interviewer voice</label><select id="voiceSel"><option>Loading voices…</option></select></div><div style="flex:0 0 auto"><button id="testVoice" type="button">Test voice</button></div></div>
+        <p class="hint" style="margin-top:10px" id="voiceInfo" role="status">Checking interviewer voice…</p>
+      </div>
+
+      <div class="card">
+        <h2>Schedule a daily interview</h2>
+        <p class="hint" style="margin:6px 0 16px">Pick your own time. The invitation repeats every day and goes to the email you entered.</p>
+        <div class="row">
+          <div class="field"><label for="time">Daily time</label><input id="time" type="time" value="20:00"></div>
+          <div class="field"><label for="dur">Length</label><select id="dur"><option value="30">30 min</option><option value="45" selected>45 min</option><option value="60">60 min</option></select></div>
+        </div>
+        <div class="actions" style="margin-top:4px">
+          <a id="gcal" class="btn primary" target="_blank" rel="noopener">Add daily invite in Google Calendar</a>
+          <button id="icsBtn" type="button">Download .ics (Outlook, Apple)</button>
+        </div>
+        <p class="note" style="margin-top:14px">A web page cannot send email by itself. These buttons create a repeating calendar event with your email address as the guest, so your calendar app sends and shows the invitation every day. The invite link opens this page.</p>
+        <p class="hint" id="schedMsg" style="margin-top:10px" role="status"></p>
+      </div>
+    </div>
+    <div class="card" id="progress" style="margin-top:20px"></div>
+  </section>
+
+  <!-- INTERVIEW -->
+  <section id="room" class="hide">
+    <div class="grid">
+      <div class="stage">
+        <div class="stage-head"><span class="live"><i></i> Interview in progress</span><span id="speakState">Priya Raman · Senior DevOps Manager</span></div>
+        <svg class="face" viewBox="0 0 300 340" role="img" aria-label="Interviewer Priya, shown as an animated human face">
+          <defs>
+            <radialGradient id="skinG" cx=".48" cy=".38" r=".7"><stop offset="0" stop-color="#e3b08a"/><stop offset=".6" stop-color="#cf966d"/><stop offset="1" stop-color="#b47852"/></radialGradient>
+            <linearGradient id="neckG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9a6141"/><stop offset="1" stop-color="#bb835c"/></linearGradient>
+            <linearGradient id="hairG" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#2a1d17"/><stop offset=".5" stop-color="#120b08"/><stop offset="1" stop-color="#241812"/></linearGradient>
+            <linearGradient id="wallG" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#3b6277"/><stop offset="1" stop-color="#1b3442"/></linearGradient>
+            <linearGradient id="blazerG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#263a4d"/><stop offset="1" stop-color="#121f2b"/></linearGradient>
+            <radialGradient id="irisG" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#7a4a26"/><stop offset=".7" stop-color="#3a2110"/><stop offset="1" stop-color="#1e1008"/></radialGradient>
+            <radialGradient id="cheekG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e0706a" stop-opacity=".38"/><stop offset="1" stop-color="#e0706a" stop-opacity="0"/></radialGradient>
+            <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter>
+            <filter id="softer" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+            <clipPath id="eyeL"><path d="M98 157 Q116 143 134 159 Q116 171 98 157 Z"/></clipPath>
+            <clipPath id="eyeR"><path d="M202 157 Q184 143 166 159 Q184 171 202 157 Z"/></clipPath>
+            <clipPath id="mClip"><path id="mClipP"/></clipPath>
+          </defs>
+          <rect width="300" height="340" fill="url(#wallG)"/>
+          <circle cx="40" cy="70" r="34" fill="#7fb4c9" opacity=".18" filter="url(#softer)"/><circle cx="262" cy="110" r="42" fill="#e8b36a" opacity=".16" filter="url(#softer)"/><circle cx="250" cy="40" r="20" fill="#9fd0e0" opacity=".15" filter="url(#softer)"/>
+          <g class="head-g">
+            <path d="M64 152 C52 68 104 28 150 28 C196 28 248 68 236 152 L250 322 L50 322 Z" fill="url(#hairG)"/>
+            <path d="M30 342 C40 302 92 286 124 281 L150 314 L176 281 C208 286 260 302 270 342 Z" fill="url(#blazerG)"/>
+            <path d="M124 281 L146 322 L116 342 M176 281 L154 322 L184 342" stroke="#3c566b" stroke-width="1.6" fill="none"/>
+            <path d="M128 283 L150 318 L172 283 C164 292 136 292 128 283 Z" fill="#f1ece4"/>
+            <path d="M132 285 Q150 306 168 285" stroke="#d6b15c" stroke-width="1.4" fill="none"/><circle cx="150" cy="303" r="2.6" fill="#d6b15c"/>
+            <path d="M121 246 L121 294 C121 308 179 308 179 294 L179 246 Z" fill="url(#neckG)"/>
+            <ellipse cx="150" cy="270" rx="36" ry="12" fill="#6e3f25" opacity=".45" filter="url(#soft)"/>
+            <ellipse cx="85" cy="172" rx="9" ry="17" fill="#bd8259"/><ellipse cx="215" cy="172" rx="9" ry="17" fill="#bd8259"/>
+            <path d="M84 162 Q80 172 85 184 M216 162 Q220 172 215 184" stroke="#9c6544" stroke-width="1.5" fill="none"/>
+            <circle cx="86" cy="192" r="2.6" fill="#d6b15c"/><circle cx="214" cy="192" r="2.6" fill="#d6b15c"/>
+            <path d="M84 126 C84 80 112 55 150 55 C188 55 216 80 216 126 C216 150 214 168 209 190 C206 232 186 268 158 273 Q150 275 142 273 C114 268 94 232 91 190 C86 168 84 150 84 126 Z" fill="url(#skinG)"/>
+            <ellipse cx="150" cy="96" rx="40" ry="16" fill="#f0c7a2" opacity=".35" filter="url(#soft)"/>
+            <ellipse cx="116" cy="150" rx="24" ry="11" fill="#7b4a31" opacity=".28" filter="url(#soft)"/><ellipse cx="184" cy="150" rx="24" ry="11" fill="#7b4a31" opacity=".28" filter="url(#soft)"/>
+            <ellipse cx="108" cy="208" rx="26" ry="17" fill="url(#cheekG)"/><ellipse cx="192" cy="208" rx="26" ry="17" fill="url(#cheekG)"/>
+            <path d="M92 190 C98 232 118 262 144 270 L156 270 C182 262 202 232 208 190 C204 238 182 270 150 276 C118 270 96 238 92 190 Z" fill="#8b5535" opacity=".25"/>
+            <path d="M80 140 C68 74 106 38 150 38 C196 38 234 74 220 140 C216 112 204 92 188 82 C170 94 154 90 147 68 C141 90 120 96 104 84 C90 96 82 116 80 140 Z" fill="url(#hairG)"/>
+            <path d="M147 40 C148 56 147 66 147 70 M112 48 C100 62 92 84 88 112 M188 48 C200 62 208 84 212 112 M130 42 C118 52 106 68 100 86 M170 42 C182 52 194 68 200 86" stroke="#4a362b" stroke-width="1.3" fill="none" opacity=".6"/>
+            <path d="M96 140 Q116 124 138 134 Q118 129 98 142 Z" fill="#120b08" id="browL"/><path d="M204 140 Q184 124 162 134 Q182 129 202 142 Z" fill="#120b08" id="browR"/>
+            <path d="M98 157 Q116 143 134 159 Q116 171 98 157 Z" fill="#f4ede6"/><path d="M202 157 Q184 143 166 159 Q184 171 202 157 Z" fill="#f4ede6"/>
+            <g id="pupils"><circle cx="117" cy="157.5" r="7.4" fill="url(#irisG)"/><circle cx="183" cy="157.5" r="7.4" fill="url(#irisG)"/><circle cx="117" cy="157.5" r="3.2" fill="#050302"/><circle cx="183" cy="157.5" r="3.2" fill="#050302"/><circle cx="120" cy="154.5" r="1.9" fill="#fff"/><circle cx="186" cy="154.5" r="1.9" fill="#fff"/></g>
+            <g clip-path="url(#eyeL)"><ellipse cx="116" cy="148" rx="22" ry="7" fill="#5a3320" opacity=".25"/><rect id="lidL" x="94" y="142" width="44" height="0" fill="#c58a62"/></g>
+            <g clip-path="url(#eyeR)"><ellipse cx="184" cy="148" rx="22" ry="7" fill="#5a3320" opacity=".25"/><rect id="lidR" x="162" y="142" width="44" height="0" fill="#c58a62"/></g>
+            <path d="M97 157 Q116 141 135 159 M203 157 Q184 141 165 159" stroke="#150b07" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+            <path d="M99 160 Q116 171 133 160 M201 160 Q184 171 167 160" stroke="#8d5a3d" stroke-width="1" fill="none" opacity=".7"/>
+                        <path d="M102 168 Q116 175 130 168 M198 168 Q184 175 170 168" stroke="#a8704b" stroke-width="1.5" fill="none" opacity=".45"/>
+            <path d="M145 160 C143 176 140 192 138 203 M155 160 C157 176 160 192 162 203" stroke="#9a6140" stroke-width="1.6" fill="none" opacity=".2" stroke-linecap="round"/>
+            <path d="M150 168 C152 184 154 196 158 203 Q150 209 142 203 C146 196 148 184 150 168" fill="#d9a07a" opacity=".55"/>
+            <path d="M136 204 C138 210 144 212 150 211 C156 212 162 210 164 204" stroke="#8a5233" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <ellipse cx="143" cy="207" rx="2.6" ry="1.7" fill="#4a2616"/><ellipse cx="157" cy="207" rx="2.6" ry="1.7" fill="#4a2616"/>
+            <ellipse cx="151" cy="201" rx="3" ry="2" fill="#f2c9a6" opacity=".6"/>
+            <path d="M144 217 L144 225 M156 217 L156 225" stroke="#a8704b" stroke-width="1.2" opacity=".35"/>
+            <path d="M118 206 C112 216 112 228 118 238 M182 206 C188 216 188 228 182 238" stroke="#9a6140" stroke-width="1.2" fill="none" opacity=".3"/>
+            <circle cx="150" cy="120" r="3.3" fill="#a81d1d"/>
+            <path id="mInner" fill="#3a1011"/>
+            <g clip-path="url(#mClip)"><rect x="124" y="236" width="52" height="6" fill="#f4eee8"/></g>
+            <path id="mUpper" fill="#9c4752"/><path id="mLower" fill="#b55c66"/>
+            <ellipse cx="150" cy="252" rx="10" ry="3.5" fill="#8b5535" opacity=".28" filter="url(#soft)"/>
+          </g>
+        </svg>
+        <div class="progress"><b id="bar"></b></div>
+        <div class="captions" id="captions" aria-live="polite"><span class="who">Captions</span><span id="capText">Press “Start interview now” to begin.</span></div>
+        <div class="tools">
+          <button id="repeatBtn" type="button">Repeat question</button>
+          <button id="skipVoice" type="button">Skip speech</button>
+          <button id="muteBtn" type="button">Voice: on</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="qmeta" id="qmeta">Question 1 of 8</div>
+        <div class="qtext" id="qtext">…</div>
+        <label for="ans">Your answer</label>
+        <textarea id="ans" placeholder="Speak with the microphone button, or type your answer here."></textarea>
+        <div class="interim" id="interim" role="status"></div>
+        <div class="actions" style="margin-top:8px">
+          <button id="micBtn" class="mic" type="button">Speak answer</button>
+          <button id="submitBtn" class="primary" type="button">Submit answer</button>
+          <button id="endBtn" type="button">End and get report</button>
+        </div>
+        <p class="note hide" id="voiceWarn" style="margin-top:12px" role="alert"></p>
+        <p class="hint" style="margin-top:12px" id="micHint">Your spoken words are transcribed exactly as said and saved in the PDF.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPORT -->
+  <section id="report" class="hide">
+    <div class="card" id="analysing" style="text-align:center;padding:40px 20px"><span class="spin"></span><p style="margin-top:12px">Priya is assessing your interview…</p></div>
+    <div id="reportBody" class="hide"></div>
+  </section>
+</div>
+</body>
+</html>

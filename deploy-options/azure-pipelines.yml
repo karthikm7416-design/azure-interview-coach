@@ -1,0 +1,26 @@
+# Option: deploy to Azure Static Web Apps (Free plan) from Azure DevOps Pipelines.
+# Copy to the repository root as azure-pipelines.yml and create the pipeline from it.
+# Variable needed: deployment_token (mark as secret), from Azure portal -> your Static Web App -> Manage deployment token.
+trigger:
+  branches:
+    include: [main]
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - checkout: self
+  - task: NodeTool@0
+    inputs:
+      versionSpec: '20.x'
+  - script: npm run check
+    displayName: Check files and scripts
+  - script: npm run build
+    displayName: Build site into dist
+  - task: AzureStaticWebApp@0
+    displayName: Deploy to Azure Static Web Apps
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    inputs:
+      app_location: 'dist'
+      skip_app_build: true
+      azure_static_web_apps_api_token: $(deployment_token)

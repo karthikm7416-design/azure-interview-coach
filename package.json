@@ -1,0 +1,13 @@
+{
+  "name": "azure-interview-coach",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mock interviews for Azure DevOps engineers: talking interviewer, captions, scoring and PDF report.",
+  "scripts": {
+    "start": "npx --yes serve . -l 8000",
+    "check": "node scripts/check.js",
+    "build": "node scripts/build.js",
+    "preview": "npx --yes serve dist -l 8000"
+  },
+  "engines": { "node": ">=18" }
+}
