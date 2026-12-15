@@ -1,0 +1,14 @@
+# Render Blueprint: free Node web service. The AI helper is optional.
+services:
+  - type: web
+    name: azure-interview-coach
+    runtime: node
+    plan: free
+    buildCommand: "echo no build step"
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false          # optional: paste your key in the Render dashboard to turn the AI helper on
+      - key: DAILY_LIMIT
+        value: "300"

@@ -1,0 +1,26 @@
+# Option: deploy to Azure Static Web Apps (Free plan) from GitHub.
+# Copy this file to .github/workflows/ and delete deploy-github-pages.yml.
+# Secret needed: AZURE_STATIC_WEB_APPS_API_TOKEN (Azure portal -> your Static Web App -> Manage deployment token).
+name: Deploy to Azure Static Web Apps
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm run check
+      - run: npm run build
+      - uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: upload
+          app_location: dist
+          skip_app_build: true
